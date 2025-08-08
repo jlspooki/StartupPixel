@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PixelStartups - $1 Pixel Ownership</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4895ef;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --grid-size: 20;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            background-color: var(--light);
+            color: var(--dark);
+            padding: 0;
+            margin: 0;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--dark);
+            opacity: 0.7;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+        
+        .pixel-board-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: auto;
+        }
+        
+        .pixel-grid {
+            display: grid;
+            grid-template-columns: repeat(var(--grid-size), 1fr);
+            gap: 1px;
+            background: #e0e0e0;
+            border: 1px solid #e0e0e0;
+            margin: 0 auto;
+            width: fit-content;
+        }
+        
+        .pixel {
+            width: 20px;
+            height: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pixel:hover {
+            transform: scale(1.3);
+            z-index: 10;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .pixel.selected {
+            outline: 2px solid var(--warning);
+            outline-offset: -2px;
+            z-index: 5;
+        }
+        
+        .pixel-claimed {
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .pixel-hover-card {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            z-index: 100;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .pixel:hover .pixel-hover-card {
+            display: block;
+        }
+        
+        .hover-card-logo {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 8px;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .hover-card-name {
+            font-weight: bold;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+        
+        .hover-card-desc {
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .hover-card-link {
+            display: block;
+            text-align: center;
+            color: var(--accent);
+            font-weight: bold;
+            text-decoration: none;
+        }
+        
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+        
+        input, textarea {
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .logo-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .logo-preview {
+            width: 60px;
+            height: 60px;
+            background: #eee;
+            margin: 0 auto;
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tagline {
+                font-size: 1rem;
+            }
+            
+            .pixel {
+                width: 15px;
+                height: 15px;
+            }
+            
+            .pixel-hover-card {
+                width: 160px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>PixelStartups</h1>
+            <p class="tagline">Own a pixel for $1 and promote your startup!</p>
+        </div>
+    </header>
+    
+    <main class="container">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-value" id="total-pixels">400</div>
+                <div class="stat-label">Total Pixels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="claimed-pixels">0</div>
+                <div class="stat-label">Claimed Pixels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="available-pixels">400</div>
+                <div class="stat-label">Available Pixels</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">$1</div>
+                <div class="stat-label">Per Pixel</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="pixel-board-container">
+                <div class="pixel-grid" id="pixelGrid"></div>
+            </div>
+            
+            <div class="controls">
+                <div class="form-group logo-upload">
+                    <label for="logoUpload">Startup Logo (Optional)</label>
+                    <input type="file" id="logoUpload" accept="image/*">
+                    <div class="logo-preview" id="logoPreview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="startupName">Startup/Project Name</label>
+                    <input type="text" id="startupName" placeholder="My Awesome Startup">
+                </div>
+                
+                <div class="form-group">
+                    <label for="startupDesc">Short Description</label>
+                    <textarea id="startupDesc" placeholder="What does your startup do? (Max 100 chars)"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="startupLink">Website URL</label>
+                    <input type="url" id="startupLink" placeholder="https://yourstartup.com">
+                </div>
+                
+                <button class="btn" id="claimBtn">Claim Pixel for $1</button>
+            </div>
+        </div>
+    </main>
+    
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <button class="close-modal" id="closeModal">&times;</button>
+            <h2>Complete Your Purchase</h2>
+            <p>You're claiming 1 pixel on PixelStartups for $1</p>
+            
+            <div class="form-group">
+                <label for="cardNumber">Card Number</label>
+                <input type="text" id="cardNumber" placeholder="4242 4242 4242 4242" value="4242 4242 4242 4242">
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="text" id="expiryDate" placeholder="MM/YY" value="12/25">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="cvc">CVC</label>
+                    <input type="text" id="cvc" placeholder="123" value="123">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="nameOnCard">Name on Card</label>
+                <input type="text" id="nameOnCard" placeholder="Your Name" value="Test User">
+            </div>
+            
+            <button class="btn" id="confirmPayment">Pay $1 and Claim Pixel</button>
+            <p style="font-size: 0.8rem; margin-top: 1rem; text-align: center;">This is a demo. No real payment will be processed.</p>
+        </div>
+    </div>
+    
+    <div class="modal" id="pixelInfoModal">
+        <div class="modal-content pixel-info-modal">
+            <button class="close-modal" id="closePixelInfoModal">&times;</button>
+            <div class="pixel-info-content">
+                <div class="hover-card-logo" id="infoLogo"></div>
+                <h3 id="infoName">Startup Name</h3>
+                <p id="infoDesc">Startup description goes here</p>
+                <a href="#" class="hover-card-link" id="infoLink" target="_blank">Visit Website</a>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>PixelStartups &copy; 2023 | The $1 Startup Promotion Platform</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Constants
+            const GRID_SIZE = 20;
+            const TOTAL_PIXELS = GRID_SIZE * GRID_SIZE;
+            const PIXEL_PRICE = 1;
+            
+            // DOM Elements
+            const pixelGrid = document.getElementById('pixelGrid');
+            const claimBtn = document.getElementById('claimBtn');
+            const paymentModal = document.getElementById('paymentModal');
+            const closeModal = document.getElementById('closeModal');
+            const confirmPayment = document.getElementById('confirmPayment');
+            const logoUpload = document.getElementById('logoUpload');
+            const logoPreview = document.getElementById('logoPreview');
+            const claimedPixelsEl = document.getElementById('claimed-pixels');
+            const availablePixelsEl = document.getElementById('available-pixels');
+            const pixelInfoModal = document.getElementById('pixelInfoModal');
+            const closePixelInfoModal = document.getElementById('closePixelInfoModal');
+            const infoLogo = document.getElementById('infoLogo');
+            const infoName = document.getElementById('infoName');
+            const infoDesc = document.getElementById('infoDesc');
+            const infoLink = document.getElementById('infoLink');
+            
+            // State
+            let selectedPixel = null;
+            let claimedPixelsCount = 0;
+            let pixels = Array(GRID_SIZE).fill().map(() => Array(GRID_SIZE).fill(null));
+            let currentLogo = null;
+            
+            // Initialize the grid
+            function initializeGrid() {
+                pixelGrid.innerHTML = '';
+                
+                // Load from localStorage if available
+                const savedPixels = localStorage.getItem('pixelStartups');
+                if (savedPixels) {
+                    pixels = JSON.parse(savedPixels);
+                    claimedPixelsCount = 0;
+                    
+                    // Count claimed pixels
+                    for (let i = 0; i < GRID_SIZE; i++) {
+                        for (let j = 0; j < GRID_SIZE; j++) {
+                            if (pixels[i][j]) {
+                                claimedPixelsCount++;
+                            }
+                        }
+                    }
+                    
+                    updateStats();
+                }
+                
+                // Create grid
+                for (let i = 0; i < GRID_SIZE; i++) {
+                    for (let j = 0; j < GRID_SIZE; j++) {
+                        const pixel = document.createElement('div');
+                        pixel.className = 'pixel';
+                        pixel.dataset.row = i;
+                        pixel.dataset.col = j;
+                        
+                        if (pixels[i][j]) {
+                            updatePixelElement(pixel, pixels[i][j]);
+                            createHoverCard(pixel, pixels[i][j]);
+                            pixel.addEventListener('click', function(e) {
+                                e.stopPropagation();
+                                showPixelInfo(pixels[i][j]);
+                            });
+                        } else {
+                            pixel.addEventListener('click', function() {
+                                handlePixelClick(i, j);
+                            });
+                        }
+                        
+                        pixelGrid.appendChild(pixel);
+                    }
+                }
+            }
+            
+            // Update a pixel element with data
+            function updatePixelElement(pixel, data) {
+                pixel.classList.add('pixel-claimed');
+                if (data.logo) {
+                    pixel.style.backgroundImage = `url(${data.logo})`;
+                    pixel.style.backgroundColor = 'transparent';
+                } else {
+                    pixel.style.backgroundImage = 'none';
+                    pixel.style.backgroundColor = data.color || '#4361ee';
+                }
+            }
+            
+            // Create hover card for a pixel
+            function createHoverCard(pixel, data) {
+                const hoverCard = document.createElement('div');
+                hoverCard.className = 'pixel-hover-card';
+                
+                if (data.logo) {
+                    const logoDiv = document.createElement('div');
+                    logoDiv.className = 'hover-card-logo';
+                    logoDiv.style.backgroundImage = `url(${data.logo})`;
+                    hoverCard.appendChild(logoDiv);
+                }
+                
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'hover-card-name';
+                nameDiv.textContent = data.name;
+                hoverCard.appendChild(nameDiv);
+                
+                if (data.desc) {
+                    const descDiv = document.createElement('div');
+                    descDiv.className = 'hover-card-desc';
+                    descDiv.textContent = data.desc;
+                    hoverCard.appendChild(descDiv);
+                }
+                
+                if (data.link) {
+                    const linkDiv = document.createElement('a');
+                    linkDiv.className = 'hover-card-link';
+                    linkDiv.href = data.link;
+                    linkDiv.target = '_blank';
+                    linkDiv.textContent = 'Visit Website';
+                    hoverCard.appendChild(linkDiv);
+                }
+                
+                pixel.appendChild(hoverCard);
+            }
+            
+            // Show pixel info in modal
+            function showPixelInfo(pixelData) {
+                if (pixelData.logo) {
+                    infoLogo.style.backgroundImage = `url(${pixelData.logo})`;
+                    infoLogo.style.backgroundColor = 'transparent';
+                } else {
+                    infoLogo.style.backgroundImage = 'none';
+                    infoLogo.style.backgroundColor = pixelData.color || '#4361ee';
+                }
+                
+                infoName.textContent = pixelData.name;
+                infoDesc.textContent = pixelData.desc;
+                infoLink.href = pixelData.link;
+                infoLink.textContent = pixelData.link ? 'Visit Website' : 'No Website';
+                
+                pixelInfoModal.classList.add('active');
+            }
+            
+            // Update statistics
+            function updateStats() {
+                claimedPixelsEl.textContent = claimedPixelsCount;
+                availablePixelsEl.textContent = TOTAL_PIXELS - claimedPixelsCount;
+            }
+            
+            // Handle pixel click
+            function handlePixelClick(row, col) {
+                // Clear previous selection
+                if (selectedPixel) {
+                    const prevPixel = document.querySelector(`.pixel[data-row="${selectedPixel.row}"][data-col="${selectedPixel.col}"]`);
+                    if (prevPixel) prevPixel.classList.remove('selected');
+                }
+                
+                // Select new pixel
+                selectedPixel = {row, col};
+                const pixelEl = document.querySelector(`.pixel[data-row="${row}"][data-col="${col}"]`);
+                pixelEl.classList.add('selected');
+            }
+            
+            // Handle logo upload
+            logoUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        currentLogo = event.target.result;
+                        logoPreview.style.backgroundImage = `url(${currentLogo})`;
+                        logoPreview.style.backgroundColor = 'transparent';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+            
+            // Handle claim button click
+            claimBtn.addEventListener('click', function() {
+                if (!selectedPixel) {
+                    alert('Please select a pixel first by clicking on it');
+                    return;
+                }
+                
+                const name = document.getElementById('startupName').value.trim();
+                const desc = document.getElementById('startupDesc').value.trim();
+                const link = document.getElementById('startupLink').value.trim();
+                
+                if (!name) {
+                    alert('Please enter your startup/project name');
+                    return;
+                }
+                
+                if (desc.length > 100) {
+                    alert('Description must be 100 characters or less');
+                    return;
+                }
+                
+                paymentModal.classList.add('active');
+            });
+            
+            // Close modals
+            closeModal.addEventListener('click', function() {
+                paymentModal.classList.remove('active');
+            });
+            
+            closePixelInfoModal.addEventListener('click', function() {
+                pixelInfoModal.classList.remove('active');
+            });
+            
+            // Confirm payment
+            confirmPayment.addEventListener('click', function() {
+                const name = document.getElementById('startupName').value.trim();
+                const desc = document.getElementById('startupDesc').value.trim();
+                const link = document.getElementById('startupLink').value.trim();
+                
+                // Claim the pixel
+                pixels[selectedPixel.row][selectedPixel.col] = {
+                    logo: currentLogo,
+                    color: '#4361ee',
+                    name,
+                    desc,
+                    link,
+                    date: new Date().toISOString()
+                };
+                
+                claimedPixelsCount++;
+                updateStats();
+                
+                // Save to localStorage
+                localStorage.setItem('pixelStartups', JSON.stringify(pixels));
+                
+                // Update the pixel visually
+                const pixelEl = document.querySelector(`.pixel[data-row="${selectedPixel.row}"][data-col="${selectedPixel.col}"]`);
+                updatePixelElement(pixelEl, pixels[selectedPixel.row][selectedPixel.col]);
+                createHoverCard(pixelEl, pixels[selectedPixel.row][selectedPixel.col]);
+                
+                // Change click handler to show info
+                pixelEl.removeEventListener('click', handlePixelClick);
+                pixelEl.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showPixelInfo(pixels[selectedPixel.row][selectedPixel.col]);
+                });
+                
+                // Clear selection
+                pixelEl.classList.remove('selected');
+                selectedPixel = null;
+                
+                // Close payment modal
+                paymentModal.classList.remove('active');
+                
+                // Reset form
+                document.getElementById('startupName').value = '';
+                document.getElementById('startupDesc').value = '';
+                document.getElementById('startupLink').value = '';
+                logoUpload.value = '';
+                logoPreview.style.backgroundImage = 'none';
+                logoPreview.style.backgroundColor = '#eee';
+                currentLogo = null;
+            });
+            
+            // Initialize the app
+            initializeGrid();
+        });
+    </script>
+</body>
+</html>
